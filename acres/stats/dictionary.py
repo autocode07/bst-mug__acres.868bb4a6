@@ -80,8 +80,6 @@ def show_extremes(txt: str, lst: List, lowest_n: int = 10, highest_n: int = 10) 
     :return:
     """
     if len(lst) <= lowest_n + highest_n:
-        print("List too small")
-    else:
         print("\n==========================================")
         print(txt)
         print("==========================================\n")
@@ -98,6 +96,8 @@ def show_extremes(txt: str, lst: List, lowest_n: int = 10, highest_n: int = 10) 
             counter += 1
             if counter >= lowest_n:
                 break
+    else:
+        print("List too small")
 
 
 def ratio_acro_words(acro: str, full: str) -> Tuple:
