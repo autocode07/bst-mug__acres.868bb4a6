@@ -43,7 +43,7 @@ def extract_acronym_definition(str_probe: str, max_length: int,
     return None
 
 
-def is_acronym(str_probe: str, max_length: int = 7) -> bool:
+def is_acronym(str_probe: str, max_length: int=7) ->bool:
     """
     Identifies Acronyms, restricted by absolute length
     XXX look for "authoritative" definitions for acronyms
@@ -52,19 +52,43 @@ def is_acronym(str_probe: str, max_length: int = 7) -> bool:
     :param max_length:
     :return:
     """
-    ret = False
-    replaced_probe = str_probe.replace(constants.DIGIT_MARKER, "0")
-    lower = 0
-    upper = 0
-    if len(replaced_probe) <= max_length:
-        for char in replaced_probe:
-            if char.isupper():
-                upper = upper + 1
-            if char.islower():
-                lower = lower + 1
-    if upper > 1 and upper > lower:
-        ret = True
-    return ret
+    # Remove whitespace
+    str_probe = str_probe.strip()
+    
+    # Check if empty or too long
+    if len(str_probe) == 0 or len(str_probe) > max_length:
+        return False
+    
+    # Single character is not considered an acronym
+    if len(str_probe) == 1:
+        return False
+    
+    # Must contain at least some letters
+    if not any(c.isalpha() for c in str_probe):
+        return False
+    
+    # Count uppercase letters
+    alpha_chars = [c for c in str_probe if c.isalpha()]
+    if len(alpha_chars) == 0:
+        return False
+    
+    uppercase_ratio = sum(1 for c in alpha_chars if c.isupper()) / len(alpha_chars)
+    
+    # Most letters should be uppercase for it to be an acronym
+    # Allow some flexibility for mixed case acronyms
+    if uppercase_ratio < 0.5:
+        return False
+    
+    # Check that it's not a proper word (which would be mostly lowercase after first char)
+    if is_proper_word(str_probe):
+        return False
+    
+    # Allow alphanumeric characters, hyphens, and some common acronym punctuation
+    allowed_chars = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.')
+    if not all(c in allowed_chars for c in str_probe):
+        return False
+    
+    return True
 
 
 def create_german_acronym(full: str) -> str:
